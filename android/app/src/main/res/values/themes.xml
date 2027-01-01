@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Zwei Themen statt DayNight: Der WebView richtet hell und dunkel nach isLightTheme, und DayNight gibt es nicht ohne Titelleiste. -->
+<resources>
+    <style name="Theme.Nova" parent="android:Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">@color/ground</item>
+    </style>
+</resources>

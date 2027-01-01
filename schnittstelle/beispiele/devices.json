@@ -1,0 +1,27 @@
+{
+  "type": "devices",
+  "holder": null,
+  "list": [
+    {
+      "id": "pc",
+      "name": "Laptop",
+      "kind": "pc",
+      "online": true,
+      "armed": false
+    },
+    {
+      "id": "b5ba7302",
+      "name": "Fold7",
+      "kind": "app",
+      "online": true,
+      "armed": false
+    },
+    {
+      "id": "ffdb5431",
+      "name": "Tablet",
+      "kind": "app",
+      "online": false,
+      "armed": false
+    }
+  ]
+}

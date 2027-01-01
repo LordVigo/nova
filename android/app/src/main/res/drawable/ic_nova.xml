@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fuer die Statusleiste: Android benutzt nur die Form und faerbt sie selbst. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="32" android:viewportHeight="32">
+    <path android:pathData="M6,8v13M11,4v19M16,11v9M21,9v19M26,12v13" android:strokeWidth="3" android:strokeColor="#FFFFFFFF" />
+</vector>

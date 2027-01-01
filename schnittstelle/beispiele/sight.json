@@ -1,0 +1,10 @@
+{
+  "type": "sight",
+  "source": {
+    "id": "window:7",
+    "kind": "window",
+    "title": "notiz.txt",
+    "program": "Programm 4711"
+  },
+  "state": "live"
+}

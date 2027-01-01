@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dieselben Striche wie windows/web/favicon.svg, verkleinert auf den Bereich, den kein Startbildschirm abschneidet -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:scaleX="1.8" android:scaleY="1.8" android:translateX="25.2" android:translateY="25.2">
+        <path android:pathData="M8,7v13M12,4v19" android:strokeWidth="3" android:strokeColor="#F0C64B" />
+        <path android:pathData="M20,9v19M24,12v13" android:strokeWidth="3" android:strokeColor="#79B4EA" />
+        <path android:pathData="M16,11v9" android:strokeWidth="3" android:strokeColor="#8FD18A" />
+    </group>
+</vector>

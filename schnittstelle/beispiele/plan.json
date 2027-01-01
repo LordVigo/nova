@@ -1,0 +1,38 @@
+{
+  "type": "plan",
+  "rev": 12,
+  "epoch": "5f3a9c1e",
+  "calls": [
+    {
+      "id": "c41d09b2@2026-12-30T15:00",
+      "art": "erinnerung",
+      "text": "Zahnarzt anrufen",
+      "at": 1798639200,
+      "rung": true
+    },
+    {
+      "id": "a1b2c3d4@2026-12-31T07:00",
+      "art": "wecker",
+      "text": "Zug",
+      "at": 1798697400,
+      "rung": false
+    },
+    {
+      "id": "77e0f5aa@2026-12-31T19:00",
+      "art": "erinnerung",
+      "text": "Blumen gießen",
+      "at": 1798740000,
+      "rung": false
+    },
+    {
+      "id": "a1b2c3d4@2027-01-01T07:00",
+      "art": "wecker",
+      "text": "",
+      "at": 1798783200,
+      "rung": false
+    }
+  ],
+  "signal": "glockenspiel",
+  "melody": "morgenlicht",
+  "ring_minutes": 30
+}

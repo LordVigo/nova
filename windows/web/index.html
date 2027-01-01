@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Nova</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="js/main.js"></script>
+  </head>
+  <body data-phase="off" data-mode="voice">
+    <aside id="side">
+      <div>
+        <fieldset id="modes">
+          <legend>Modus</legend>
+          <label><input type="radio" name="mode" value="voice" checked /><b>Sprache</b><small></small><span>Nur reden, antwortet am schnellsten</span></label>
+          <label><input type="radio" name="mode" value="vision" /><b>Vision</b><small></small><span>Sieht zu jedem Satz dein Kamerabild</span></label>
+          <label><input type="radio" name="mode" value="screen" /><b>PC Vision</b><small></small><span>Sieht ein Fenster oder einen Monitor</span></label>
+          <label><input type="radio" name="mode" value="mcp" /><b>Agent</b><small></small><span>Erledigt Aufträge in Schritten</span></label>
+        </fieldset>
+
+        <section id="view" hidden>
+          <video muted playsinline aria-label="Was der Agent sieht"></video>
+          <div>
+            <p role="status"></p>
+            <!-- Nur in der App. Im Browser steht die Auswahl unter „Geräte“. -->
+            <button type="button" id="turn">Kamera wechseln</button>
+            <button type="button" id="allow">Einstellungen öffnen</button>
+          </div>
+        </section>
+
+        <!-- Im Modus Vision, wenn ein anderes Geraet den Ton und damit auch die Kamera hat -->
+        <p id="eyes" hidden></p>
+
+        <!-- Nur im Modus PC Vision, auf allen Geraeten gleich -->
+        <section id="sight">
+          <p role="status"></p>
+          <button type="button" id="share"></button>
+          <button type="button" id="unshare" aria-label="Freigabe beenden" hidden><span class="long">Freigabe beenden</span><span class="short">✕</span></button>
+        </section>
+
+        <!-- Am PC steht das alles offen in der linken Spalte, in kleinen Fenstern hinter dem Knopf mit den drei Strichen. -->
+        <div id="menu" popover>
+          <section id="notebook">
+            <div id="writing" hidden>
+              <span>Schreibt gerade mit</span>
+              <button type="button" id="writing-topic" class="link"></button>
+              <button type="button" id="writing-end">Beenden</button>
+            </div>
+            <p id="notes-hint">Sag im Gespräch „Schreib dabei mit“ oder „Halte das fest“.</p>
+            <button type="button" id="open-notes"><span class="long">Notizbuch öffnen</span><span class="short">Notizbuch</span></button>
+          </section>
+
+          <section id="bells">
+            <ul id="bell-list"></ul>
+            <p id="bells-hint">Sag im Gespräch „Erinnere mich um drei an …“ oder „Weck mich um sieben“.</p>
+            <button type="button" id="open-reminders"><span class="long">Erinnerungen öffnen</span><span class="short">Erinnerungen</span></button>
+          </section>
+
+          <section id="services">
+            <ul></ul>
+            <button type="button" id="open-feeds"><span class="long">Feeds einrichten</span><span class="short">Feeds</span></button>
+            <button type="button" id="open-servers"><span class="long">MCP-Server einrichten</span><span class="short">MCP-Server</span></button>
+          </section>
+
+          <fieldset id="devices">
+            <legend>Geräte</legend>
+            <label>Mikrofon<select id="microphone"></select></label>
+            <label>Lautsprecher<select id="speaker"></select></label>
+            <label>Kamera<select id="camera"></select></label>
+            <button type="button" id="reveal" hidden>Alle Geräte anzeigen</button>
+          </fieldset>
+
+          <footer>
+            <button type="button" id="open-settings">Einstellungen</button>
+            <button type="button" id="open-app">App und Ton</button>
+            <button type="button" id="forget">Verlauf löschen</button>
+            <button type="button" id="open-phones">Handy verbinden</button>
+            <button type="button" id="quit">Programm beenden</button>
+            <p id="release"></p>
+          </footer>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="scroll">
+        <p id="invite"></p>
+        <ol id="talk"></ol>
+      </div>
+      <div id="notices" role="status"></div>
+      <button type="button" id="latest" hidden>Zum neuesten Satz</button>
+      <form id="compose">
+        <textarea rows="1" maxlength="4000" aria-label="Nachricht" placeholder="Schreiben statt sprechen"></textarea>
+        <button>Senden</button>
+      </form>
+    </main>
+
+    <section id="desk" aria-label="Gespräch">
+      <div id="track">
+        <canvas role="img" aria-label="Verlauf der letzten Sekunden: oben deine Stimme, unten der Agent, grün, wenn beide zugleich sprechen"></canvas>
+        <span class="you">Du</span>
+        <span class="agent">Agent</span>
+      </div>
+      <div id="tokens">
+        <p data-lane="talk"></p>
+        <p data-lane="aside" hidden></p>
+      </div>
+      <div id="controls">
+        <div id="status">
+          <output id="state">Aus</output>
+          <strong id="muted">Stumm</strong>
+          <p id="sound" hidden><span></span><button type="button" id="bring">Hierher holen</button></p>
+          <button type="button" id="open-menu" popovertarget="menu" aria-label="Menü">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" /></svg>
+          </button>
+          <p id="detail"></p>
+          <progress id="progress" max="100" aria-label="Fortschritt beim Laden" hidden></progress>
+        </div>
+        <div id="buttons">
+          <button type="button" id="toggle" class="main">Gespräch starten</button>
+          <button type="button" id="end" hidden>Beenden</button>
+          <div>
+            <button type="button" id="mute"></button>
+            <button type="button" id="hush" disabled><span class="long">Antwort stoppen</span><span class="short">Stopp</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <dialog id="settings" closedby="any" aria-labelledby="settings-title">
+      <header>
+        <h2 id="settings-title">Einstellungen</h2>
+        <button type="button" data-close>Schließen</button>
+      </header>
+      <form>
+        <section>
+          <h3>Stimme</h3>
+          <div class="row">
+            <label>Sprecher<select name="voice"></select></label>
+            <button type="button" id="preview">Anhören</button>
+          </div>
+          <label for="speed">Tempo<output name="speed-shown"></output><input type="range" id="speed" name="speed" min="0.8" max="1.3" step="0.05" /></label>
+          <label
+            >Laute
+            <select name="sounds">
+              <option value="off">Aus</option>
+              <option value="soft">Dezent</option>
+            </select>
+          </label>
+          <small>Nova lacht mit, seufzt oder räuspert sich ab und zu. Nur mit der Stimme Jette.</small>
+        </section>
+        <section>
+          <h3>Gesprächsführung</h3>
+          <label
+            >Geduld in deinen Sprechpausen
+            <select name="patience">
+              <option value="quick">Zügig, antwortet schnell</option>
+              <option value="balanced">Ausgewogen</option>
+              <option value="patient">Geduldig, lässt lange Denkpausen</option>
+            </select>
+          </label>
+          <label
+            >Dem Agenten ins Wort fallen
+            <select name="interrupt">
+              <option value="normal">Jederzeit</option>
+              <option value="robust">Nur bei deutlicher Stimme, hilft bei Echo und Lärm</option>
+              <option value="off">Gar nicht, abwechselnd sprechen</option>
+            </select>
+          </label>
+          <label
+            >Bei längerer Stille
+            <select name="followup">
+              <option value="0">Still abwarten</option>
+              <option value="20">Nach 20 Sekunden nachfragen</option>
+              <option value="60">Nach einer Minute nachfragen</option>
+              <option value="180">Nach drei Minuten nachfragen</option>
+            </select>
+          </label>
+          <label
+            >Gespräch am Handy von selbst beenden, wenn das Mikrofon offen ist
+            <select name="idle_minutes">
+              <option value="5">Nach 5 Minuten Stille</option>
+              <option value="10">Nach 10 Minuten Stille</option>
+              <option value="30">Nach 30 Minuten Stille</option>
+              <option value="60">Nach einer Stunde Stille</option>
+              <option value="0">Nie</option>
+            </select>
+          </label>
+          <label class="check"><input type="checkbox" name="backchannels" />Der Agent sagt ab und zu „mhm“, während du erzählst</label>
+        </section>
+        <section id="models">
+          <h3>Sprachmodell</h3>
+          <label
+            >Sprache
+            <select name="voice_model">
+              <option value="gemma">Gemma</option>
+              <option value="muse">Muse</option>
+            </select>
+          </label>
+          <label
+            >Vision
+            <select name="vision_model">
+              <option value="gemma">Gemma</option>
+              <option value="muse">Muse</option>
+            </select>
+          </label>
+          <label
+            >PC Vision
+            <select name="screen_model">
+              <option value="gemma">Gemma</option>
+              <option value="muse">Muse</option>
+            </select>
+          </label>
+          <label
+            >Agent
+            <select name="mcp_model">
+              <option value="gemma">Gemma</option>
+              <option value="muse">Muse</option>
+            </select>
+          </label>
+          <small>
+            Zum Reden und Zeigen ist Gemma schneller und besser. Muse erledigt Aufträge mit mehreren Schritten gründlicher, braucht dafür aber oft eine halbe
+            Minute. Geladen ist immer nur eines. Hat der neue Modus das andere, dauert der Wechsel eine halbe bis zwei Minuten, und so lange ist das Mikrofon stumm.
+          </small>
+        </section>
+        <section>
+          <h3>Erinnerungen und Wecker</h3>
+          <div class="row">
+            <label
+              >Melodie für Erinnerungen
+              <select name="signal">
+                <option value="glockenspiel">Glockenspiel</option>
+                <option value="marimba">Marimba</option>
+                <option value="harfe">Harfe</option>
+              </select>
+            </label>
+            <button type="button" data-audition="signal">Anhören</button>
+          </div>
+          <div class="row">
+            <label
+              >Melodie zum Wecken
+              <select name="melody">
+                <option value="morgenlicht">Morgenlicht</option>
+                <option value="spieluhr">Spieluhr</option>
+                <option value="glocken">Glocken</option>
+              </select>
+            </label>
+            <button type="button" data-audition="melody">Anhören</button>
+          </div>
+          <label>Lautsprecher am PC<select name="bell_device"></select></label>
+          <small>Ein Wecker klingelt dort immer auch über die eingebauten Lautsprecher, falls das Headset aus ist.</small>
+          <label
+            >Ein Wecker klingelt höchstens
+            <select name="ring_minutes">
+              <option value="5">5 Minuten</option>
+              <option value="10">10 Minuten</option>
+              <option value="15">15 Minuten</option>
+              <option value="30">30 Minuten</option>
+            </select>
+          </label>
+          <div class="row">
+            <label>Ruhezeit von<input type="time" name="quiet_from" required /></label>
+            <label>bis<input type="time" name="quiet_to" required /></label>
+          </div>
+          <small>In der Ruhezeit wartet, was verpasst wurde oder keine genaue Uhrzeit hat. Wecker und genau gestellte Erinnerungen melden sich trotzdem.</small>
+        </section>
+        <section>
+          <h3>Über dich</h3>
+          <label>So soll dich der Agent nennen<input type="text" name="name" maxlength="60" autocomplete="off" /></label>
+          <label
+            >Das soll der Agent immer beachten<textarea name="instructions" rows="4" maxlength="2000" placeholder="Zum Beispiel: Ich arbeite als Softwareentwickler. Sprich mich mit Du an."></textarea>
+          </label>
+        </section>
+        <section>
+          <h3>Browser</h3>
+          <label class="check"><input type="checkbox" name="browser" />Nova darf im Modus Agent einen eigenen Browser benutzen</label>
+          <small>Er ist unsichtbar und nirgends angemeldet. Was Nova dort sucht oder einträgt, bekommt die jeweilige Webseite. Vor dem Kaufen, Absenden oder Zustimmen fragt sie dich.</small>
+          <p id="browser-missing" class="warning" hidden></p>
+        </section>
+        <section>
+          <h3>Anzeige</h3>
+          <label class="check"><input type="checkbox" name="tokens" />Zeigen, wie viel das Sprachmodell liest und schreibt</label>
+          <small>Unter der Gesprächsspur steht dann laufend: Eingabe, Ausgabe und Geschwindigkeit in Token. Ein Token ist ein Wort oder ein Wortteil.</small>
+        </section>
+        <section>
+          <h3>Gesprächsverlauf</h3>
+          <label class="check"><input type="checkbox" name="keep" />Nach dem Beenden auf dem PC behalten</label>
+          <small>Dann kann der Agent auch in früheren Gesprächen nachsehen. „Verlauf löschen“ entfernt ihn jederzeit, das Notizbuch bleibt davon unberührt.</small>
+        </section>
+        <section>
+          <h3>Kamera</h3>
+          <label
+            >Bildgröße im Vision-Modus
+            <select name="image_width">
+              <option value="640">Normal, antwortet schneller</option>
+              <option value="960">Fein, erkennt kleinere Schrift</option>
+            </select>
+          </label>
+        </section>
+      </form>
+      <p id="stats"></p>
+    </dialog>
+
+    <dialog id="notes" aria-labelledby="notes-title">
+      <header>
+        <h2 id="notes-title">Notizbuch</h2>
+        <div class="row">
+          <button type="button" id="notes-back" hidden>Alle Themen</button>
+          <button type="button" id="notes-folder">Ordner öffnen</button>
+          <button type="button" data-close>Schließen</button>
+        </div>
+        <p class="problem" role="alert"></p>
+      </header>
+      <div id="notes-body"></div>
+    </dialog>
+
+    <dialog id="reminders" aria-labelledby="reminders-title">
+      <header>
+        <h2 id="reminders-title">Erinnerungen</h2>
+        <div class="row">
+          <button type="button" id="reminder-new">Neu stellen</button>
+          <button type="button" data-close>Schließen</button>
+        </div>
+        <p class="problem" role="alert"></p>
+      </header>
+      <form hidden>
+        <h3></h3>
+        <label
+          >Art
+          <select name="art">
+            <option value="erinnerung">Erinnerung, meldet sich einmal kurz</option>
+            <option value="wecker">Wecker, klingelt, bis du reagierst</option>
+          </select>
+        </label>
+        <label>Text<input type="text" name="text" maxlength="300" autocomplete="off" /></label>
+        <div class="row">
+          <label>Tag<input type="date" name="day" required /></label>
+          <label>Uhrzeit<input type="time" name="time" required /></label>
+        </div>
+        <label>Wiederholen<select name="repeat"></select></label>
+        <small id="reminder-hint" hidden></small>
+        <div class="row">
+          <button class="main">Speichern</button>
+          <button type="button" id="reminder-drop">Verwerfen</button>
+        </div>
+      </form>
+      <div id="reminder-list"></div>
+    </dialog>
+
+    <dialog id="feeds" aria-labelledby="feeds-title">
+      <header>
+        <h2 id="feeds-title">Feeds</h2>
+        <button type="button" data-close>Schließen</button>
+        <p class="problem" role="alert"></p>
+      </header>
+      <form>
+        <label
+          >Adresse der Seite oder ihres Feeds
+          <input type="text" name="address" inputmode="url" maxlength="2000" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="www.beispiel.de" required />
+        </label>
+        <button class="main">Hinzufügen</button>
+      </form>
+      <div id="feed-list"></div>
+    </dialog>
+
+    <dialog id="servers" aria-labelledby="servers-title">
+      <header>
+        <h2 id="servers-title">MCP-Server</h2>
+        <button type="button" data-close>Schließen</button>
+      </header>
+      <div id="server-list"></div>
+      <form id="paste">
+        <label
+          >Server hinzufügen
+          <textarea name="text" rows="4" spellcheck="false" placeholder="Adresse wie https://beispiel.de/mcp, ein Startbefehl wie npx -y paket oder die JSON-Konfiguration aus der Anleitung des Servers"></textarea>
+        </label>
+        <p class="problem" role="alert"></p>
+        <button class="main">Weiter</button>
+      </form>
+      <form id="editor" hidden></form>
+    </dialog>
+
+    <dialog id="screens" closedby="any" aria-labelledby="screens-title">
+      <header>
+        <h2 id="screens-title">Was soll Nova sehen?</h2>
+        <button type="button" data-close>Schließen</button>
+      </header>
+      <div id="sources"></div>
+    </dialog>
+
+    <dialog id="phones" aria-labelledby="phones-title">
+      <header>
+        <h2 id="phones-title">Handy verbinden</h2>
+        <button type="button" data-close>Schließen</button>
+      </header>
+      <form method="dialog">
+        <p>Mit der Nova-App bist du am Handy im selben Gespräch wie hier. Ohne App geht es im selben WLAN auch in Chrome. Gerechnet wird weiter hier am PC, nichts davon geht ins Internet.</p>
+        <label class="check"><input type="checkbox" id="phones-on" />Handys aus meinem Netzwerk zulassen</label>
+        <p id="phones-detail" role="status"></p>
+        <p id="phones-firewall" class="warning"></p>
+        <p class="problem" role="alert"></p>
+        <section id="phones-open" hidden>
+          <div id="code" hidden>
+            <img alt="QR-Code mit der Adresse und dem Code" />
+            <div>
+              <p>Scanne das Bild in der Nova-App. Ohne App: Scanne es mit der Handykamera und öffne die Adresse in Chrome.</p>
+              <p>Von Hand geht es auch: Tippe die Adresse ein und danach den Code <output></output></p>
+              <p>Die App zeigt dann ein Prüfzeichen. Es muss dieses sein: <b id="phones-check"></b></p>
+            </div>
+          </div>
+          <p>Adresse: <b id="phones-url"></b></p>
+          <p>Nur in Chrome: Beim ersten Mal warnt es, die Verbindung sei nicht sicher, und nach einer Woche wieder. Das liegt daran, dass dein PC das Zertifikat selbst ausgestellt hat. Tippe auf „Erweitert“ und dann auf „Weiter zu …“. Danach fragt Chrome nach Mikrofon und Kamera.</p>
+          <button type="button" id="new-code">Neuer Code</button>
+        </section>
+        <section>
+          <h3>Verbundene Handys</h3>
+          <ul id="phones-list"></ul>
+          <button type="button" id="forget-browsers" hidden>Alle Browser-Einträge entfernen</button>
+        </section>
+      </form>
+    </dialog>
+
+    <dialog id="picture" closedby="any" aria-label="Bild"><img alt="Das Bild, das der Agent gesehen hat" /></dialog>
+  </body>
+</html>

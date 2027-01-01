@@ -1,0 +1,31 @@
+name: Wunsch
+description: Etwas, das Nova können oder anders machen sollte
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ich lese Wünsche gern, baue Nova aber für mein eigenes Setup und verspreche nichts. Was du sofort brauchst, baust du am besten in deinem Fork. Wie das mit Claude geht, steht in der README.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Worum geht es?
+      options:
+        - Nova am Laptop
+        - App am Handy
+        - Anleitung
+        - Weiß ich nicht
+    validations:
+      required: true
+  - type: textarea
+    id: wish
+    attributes:
+      label: Was wünschst du dir?
+      description: Am besten mit einem Beispiel. Was sagst oder tust du, und was soll dann passieren?
+    validations:
+      required: true
+  - type: textarea
+    id: reason
+    attributes:
+      label: Wofür brauchst du es?
+      description: Gibt es das schon in deinem Fork, setz gern den Link dazu.

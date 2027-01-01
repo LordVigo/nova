@@ -1,0 +1,42 @@
+{
+  "type": "hello",
+  "version": "e34bbde39db4",
+  "stale": false,
+  "api": 2,
+  "you": {
+    "device": "410afd5b",
+    "role": "core"
+  },
+  "phase": "off",
+  "detail": "",
+  "mode": "voice",
+  "devices": {
+    "holder": null,
+    "list": [
+      {
+        "id": "pc",
+        "name": "Laptop",
+        "kind": "pc",
+        "online": true,
+        "armed": false
+      },
+      {
+        "id": "410afd5b",
+        "name": "Fold7",
+        "kind": "app",
+        "online": true,
+        "armed": false
+      },
+      {
+        "id": "3ab966e7",
+        "name": "Tablet",
+        "kind": "app",
+        "online": false,
+        "armed": false
+      }
+    ]
+  },
+  "muted": false,
+  "open": null,
+  "turns": []
+}

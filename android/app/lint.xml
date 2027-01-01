@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nur, was fuers ganze Projekt gilt. Die App steht nicht im Play Store, und ihre Fassungen sind mit Absicht fest. -->
+<lint>
+    <issue id="OldTargetApi" severity="ignore" />
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="NewerVersionAvailable" severity="ignore" />
+    <issue id="AndroidGradlePluginVersion" severity="ignore" />
+    <issue id="BatteryLife" severity="ignore" />
+    <!-- Das alte Fragment bringt Googles Code-Scanner mit. Nova hat keine FragmentActivity, nur die waere betroffen. -->
+    <issue id="InvalidFragmentVersionForActivityResult" severity="ignore" />
+    <issue id="UseKtx" severity="ignore" />
+</lint>

@@ -1,0 +1,199 @@
+{
+  "type": "hello",
+  "version": "a254ab7557a0",
+  "stale": false,
+  "api": 2,
+  "you": {
+    "device": "aa9097f0",
+    "role": "view"
+  },
+  "phase": "speaking",
+  "detail": "",
+  "mode": "voice",
+  "devices": {
+    "holder": "pc",
+    "list": [
+      {
+        "id": "pc",
+        "name": "Laptop",
+        "kind": "pc",
+        "online": true,
+        "armed": false
+      },
+      {
+        "id": "aa9097f0",
+        "name": "Fold7",
+        "kind": "app",
+        "online": true,
+        "armed": false
+      }
+    ]
+  },
+  "muted": false,
+  "open": 2,
+  "turns": [
+    {
+      "kind": "agent",
+      "turn": 1,
+      "id": 1,
+      "text": "Hallo! Schön, dass du da bist. Worüber möchtest du reden?",
+      "cut": false,
+      "time": 1798766939
+    },
+    {
+      "kind": "user",
+      "turn": 2,
+      "text": "Lösch den Termin.",
+      "frame": null,
+      "typed": true,
+      "time": 1798766939
+    },
+    {
+      "kind": "agent",
+      "turn": 2,
+      "id": 2,
+      "text": "Kalender, Löschen. Das ist wirklich ein schöner Name für einen Hund. Wie alt ist er denn inzwischen?",
+      "cut": false,
+      "time": 1798766939
+    }
+  ],
+  "release": "1.0.0",
+  "sight": {
+    "source": null,
+    "state": "lost"
+  },
+  "settings": {
+    "mode": "voice",
+    "voice": "phonon:Jette",
+    "speed": 1.1,
+    "sounds": "soft",
+    "patience": "balanced",
+    "interrupt": "normal",
+    "backchannels": false,
+    "followup": 0,
+    "name": "",
+    "instructions": "",
+    "image_width": 640,
+    "voice_model": "gemma",
+    "vision_model": "gemma",
+    "screen_model": "gemma",
+    "mcp_model": "muse",
+    "browser": true,
+    "tokens": true,
+    "signal": "glockenspiel",
+    "melody": "morgenlicht",
+    "bell_device": "",
+    "ring_minutes": 30,
+    "quiet_from": "22:00",
+    "quiet_to": "08:00",
+    "keep": true,
+    "screen_source": "",
+    "idle_minutes": 10
+  },
+  "voices": [
+    {
+      "id": "phonon:Jette",
+      "name": "Jette, Frau, warm und natürlich"
+    },
+    {
+      "id": "kartoffel:f01",
+      "name": "Frau, hell und klar"
+    },
+    {
+      "id": "kartoffel:f30",
+      "name": "Frau, hell und lebhaft"
+    },
+    {
+      "id": "kartoffel:f29",
+      "name": "Frau, warm, Erzählerin"
+    },
+    {
+      "id": "kartoffel:f32",
+      "name": "Frau, mittlere Lage"
+    },
+    {
+      "id": "kartoffel:f15",
+      "name": "Frau, mittlere Lage, lebhaft"
+    },
+    {
+      "id": "kartoffel:f24",
+      "name": "Frau, tief und lebhaft"
+    },
+    {
+      "id": "kartoffel:m26",
+      "name": "Mann, mittlere Lage, lebhaft"
+    },
+    {
+      "id": "kartoffel:m10",
+      "name": "Mann, tief und lebhaft"
+    },
+    {
+      "id": "kartoffel:m24",
+      "name": "Mann, tief"
+    },
+    {
+      "id": "kartoffel:m22",
+      "name": "Mann, sehr tief"
+    },
+    {
+      "id": "piper:thorsten",
+      "name": "Thorsten, sachlich"
+    },
+    {
+      "id": "piper:kerstin",
+      "name": "Kerstin, sachlich"
+    }
+  ],
+  "forgotten": 0,
+  "partial": null,
+  "pending": [
+    {
+      "type": "form",
+      "id": "f1",
+      "server": "Kalender",
+      "message": "Wie heißt du?",
+      "fields": [
+        {
+          "name": "name"
+        }
+      ],
+      "url": ""
+    },
+    {
+      "type": "confirm",
+      "id": "c1",
+      "server": "Kalender",
+      "title": "Löschen",
+      "args": {},
+      "destructive": true
+    }
+  ],
+  "mcp": [
+    {
+      "name": "Kalender",
+      "state": "error",
+      "error": "Einzelheiten stehen am PC.",
+      "size": 10,
+      "tools": []
+    }
+  ],
+  "feeds": [],
+  "browser": "",
+  "notebook": {
+    "active": null,
+    "topics": []
+  },
+  "reminders": {
+    "open": [],
+    "planned": []
+  },
+  "model": {
+    "type": "model",
+    "name": "gemma",
+    "wanted": "gemma",
+    "state": "off",
+    "read": 0,
+    "reason": ""
+  },
+  "phones": null
+}

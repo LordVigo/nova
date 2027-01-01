@@ -1,0 +1,22 @@
+# Feste Fassungen. Kotlin 2.5.0 ist nur bis zum Android-Plugin 9.4.1 freigegeben, deshalb nicht das neueste.
+[versions]
+agp = "9.4.1"
+kotlin = "2.5.0"
+
+[libraries]
+androidx-core = "androidx.core:core:1.20.0"
+activity-compose = "androidx.activity:activity-compose:1.13.1"
+compose-bom = "androidx.compose:compose-bom:2026.12.00"
+compose-material3 = { module = "androidx.compose.material3:material3" }
+webkit = "androidx.webkit:webkit:1.18.0"
+code-scanner = "com.google.android.gms:play-services-code-scanner:16.1.0"
+okhttp = "com.squareup.okhttp3:okhttp:5.5.1"
+coroutines-android = "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0"
+serialization-json = "org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0"
+junit = "junit:junit:4.13.2"
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

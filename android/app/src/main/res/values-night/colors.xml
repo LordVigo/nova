@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ground">#20272B</color>
+    <color name="raised">#2B3439</color>
+    <color name="text">#E8ECEA</color>
+    <color name="muted">#9EAAAE</color>
+    <color name="faint">#3B464C</color>
+    <color name="you">#F0C64B</color>
+    <color name="agent">#79B4EA</color>
+    <color name="both">#8FD18A</color>
+    <color name="alarm">#F08A74</color>
+</resources>

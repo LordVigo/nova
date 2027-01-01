@@ -1,0 +1,49 @@
+name: Fehler
+description: Etwas geht nicht so, wie es in der Anleitung steht
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Hier liest jeder mit.** Lass Namen, Adressen, Kopplungscodes und Schlüssel weg, auch in Bildern und Protokollen. Eine Sicherheitslücke meldest du bitte nicht hier, sondern wie in der SECURITY.md beschrieben.
+
+        Support gibt es nicht. Sieh zuerst in der Anleitung unter „Wenn etwas nicht klappt“ nach, oder frag Claude Code im Ordner des Repos.
+  - type: dropdown
+    id: part
+    attributes:
+      label: Wo tritt er auf?
+      options:
+        - Beim Einrichten
+        - Nova am Laptop
+        - App am Handy
+        - Weiß ich nicht
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Was ist passiert?
+      description: Was hast du gesagt oder getan, was geschah, und was hast du erwartet?
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Steht in der Oberfläche links unten, am Handy im Menü
+      placeholder: Nova 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: hardware
+    attributes:
+      label: Gerät
+      description: Prozessor, Grafik, Arbeitsspeicher und Windows-Version, am Handy Modell und Android-Version. Getestet ist Nova nur auf den beiden Geräten aus der README.
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Protokoll
+      description: Die letzten Zeilen aus logs\agent.log im Datenordner. Darin können Ordner mit deinem Benutzernamen stehen, lies sie vorher durch.
+      render: text

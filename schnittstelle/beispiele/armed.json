@@ -1,0 +1,11 @@
+{
+  "type": "armed",
+  "rev": 12,
+  "epoch": "5f3a9c1e",
+  "problems": [
+    "Die Weckerlautstärke steht auf 0."
+  ],
+  "heard": {
+    "c41d09b2@2026-12-30T15:00": 1798639200
+  }
+}

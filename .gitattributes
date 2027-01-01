@@ -1,0 +1,11 @@
+# Textdateien behalten einfache Zeilenenden, auch unter Windows. Nur die Eingabeaufforderung braucht ihre eigenen.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+gradlew text eol=lf
+
+*.jar binary
+*.jpg binary
+*.ogg binary
+*.png binary
+*.wav binary

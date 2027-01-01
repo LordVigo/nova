@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alle vier Angaben sind noetig, mit voll ausgeschriebenen Klassen und ohne „.dev“. Fehlt der Erkenner, traegt Android Nova beim naechsten Update still aus.
+     `supportsAssist` gilt nur woertlich: Ein Verweis auf @bool zaehlt als false, und Nova stuende nicht zur Wahl. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:recognitionService="de.codepopper.nova.assist.NovaRecognitionService"
+    android:sessionService="de.codepopper.nova.assist.NovaSessionService"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="true" />

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Nichts darf auf ein anderes Handy umziehen: Der Schluessel gilt nur fuer dieses. Ein include heisst „nur das“, und diese Datei gibt es nie.
+     Fehlte ein Abschnitt, waere diese Art ganz erlaubt. -->
+<data-extraction-rules>
+    <cloud-backup><include domain="file" path="nichts" /></cloud-backup>
+    <device-transfer><include domain="file" path="nichts" /></device-transfer>
+</data-extraction-rules>

@@ -1,0 +1,2101 @@
+/* Zwei Kreiden auf Schiefer: Gelb ist der Nutzer, Blau der Agent, Gruen ist beides zugleich. Bunt ist nur, wer spricht. Rot heisst: Achtung.
+   Gesprochenes steht in Sitka, alles zum Bedienen in Bahnschrift. Beide Schriften bringt Windows mit. */
+
+:root {
+  color-scheme: light dark;
+  --ground: light-dark(#e9edee, #20272b);
+  --raised: light-dark(#f7f9f9, #2b3439);
+  --sunken: light-dark(#dbe1e3, #181e21);
+  --text: light-dark(#1d272b, #e8ecea);
+  --muted: light-dark(#56646a, #9eaaae);
+  --faint: light-dark(#c3ccd0, #3b464c);
+  --you: light-dark(#d79a00, #f0c64b);
+  --agent: light-dark(#2f7cc4, #79b4ea);
+  --both: light-dark(#3f9657, #8fd18a);
+  --alarm: light-dark(#b23a26, #f08a74);
+  --touch: 0px; /* So hoch ist mindestens, was man antippen kann. Am Handy 48 px, siehe unten. */
+  --speech: "Sitka Text", Sitka, Georgia, serif;
+  --tool: Bahnschrift, "DIN 1451", "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font: 15px/1.4 var(--tool);
+  accent-color: var(--text);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  scrollbar-color: var(--faint) transparent;
+  scrollbar-width: thin;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  display: grid;
+  grid: "side main" minmax(0, 1fr) "desk desk" auto / 19rem minmax(0, 1fr);
+  height: 100dvh;
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+}
+
+/* --- Bedienelemente --- */
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  min-height: max(2.25rem, var(--touch));
+  padding: 0.3rem 0.8rem;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  border-color: var(--muted);
+  background: var(--raised);
+}
+
+button.main {
+  border-color: var(--text);
+  background: var(--text);
+  color: var(--ground);
+}
+
+button.main:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 85%, var(--ground));
+}
+
+button:disabled {
+  color: var(--muted);
+  opacity: 0.55;
+  cursor: default;
+}
+
+input:not([type="checkbox"], [type="radio"], [type="range"]),
+select,
+textarea {
+  width: 100%;
+  min-height: max(2.25rem, var(--touch));
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--faint);
+  border-radius: 4px;
+  background: var(--raised);
+}
+
+select {
+  text-overflow: ellipsis;
+}
+
+textarea {
+  resize: vertical;
+}
+
+:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+
+label:not(.check, .tool) {
+  display: grid;
+  gap: 0.25rem;
+}
+
+label.check {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  min-height: var(--touch);
+}
+
+input[type="checkbox"] {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+small {
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+/* Was nur in kleinen Fenstern zu sehen ist */
+.short,
+#muted,
+#open-menu,
+#open-app {
+  display: none;
+}
+
+/* --- Linke Spalte --- */
+
+#side {
+  position: relative;
+  grid-area: side;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) 7.75rem;
+}
+
+#side > div {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1rem 1rem 0.25rem;
+  overflow: hidden auto;
+  reading-flow: flex-visual; /* Mit der Tastatur geht es so weiter, wie es dasteht. */
+}
+
+/* Eine Huelle ohne eigenen Platz. Erst in kleinen Fenstern wird daraus ein Menue. */
+#menu {
+  display: contents;
+  color: inherit;
+}
+
+:is(#view, #eyes) {
+  order: 1;
+}
+
+#services,
+#devices {
+  order: 2;
+}
+
+#side fieldset {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#side legend {
+  padding: 0 0 0.5rem;
+  color: var(--muted);
+}
+
+/* Bleibt stehen, waehrend die Spalte darueber rollt. */
+#side footer {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  order: 3;
+  padding: 0.5rem 1rem 0.65rem;
+}
+
+#side footer button {
+  padding-inline: 0;
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+
+#release {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+#modes {
+  gap: 2px !important;
+}
+
+#modes label {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  align-items: baseline;
+  padding: 0.5rem 0.75rem 0.55rem;
+  border-left: 4px solid transparent;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#modes label:hover {
+  background: color-mix(in srgb, var(--raised) 60%, transparent);
+}
+
+#modes label:has(:checked) {
+  border-color: var(--text);
+  background: var(--raised);
+}
+
+#modes label:has(:focus-visible) {
+  outline: 2px solid var(--text);
+}
+
+#modes input {
+  position: absolute;
+  opacity: 0;
+}
+
+#modes b {
+  font-size: 1.13rem;
+  font-weight: 600;
+}
+
+#modes span {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+#view video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 4px;
+  background: var(--sunken);
+  object-fit: cover;
+}
+
+#view[data-mirror] video {
+  transform: scaleX(-1); /* wie ein Spiegel, der Agent bekommt das Bild richtig herum */
+}
+
+:is(#view p, #eyes) {
+  margin: 0.4rem 0 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+#view button {
+  margin-top: 0.5rem;
+}
+
+/* Ohne Bild gehoert der ganze Platz dem Text. */
+#view:has(video[hidden]) {
+  display: block;
+}
+
+#view[data-refused] #turn,
+#view:not([data-refused]) #allow {
+  display: none;
+}
+
+/* Ein Handy filmt meist hochkant. Darunter steht, dass Nova dieses Bild sieht, also ist es auch ganz zu sehen. */
+[data-phone] #view video {
+  width: auto;
+  max-width: 100%;
+  height: clamp(7.5rem, 22vh, 12rem);
+  aspect-ratio: auto 9 / 16;
+}
+
+#sight {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+body:not([data-mode="screen"]) #sight {
+  display: none;
+}
+
+#sight p {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+#sight:is([data-state="minimized"], [data-state="locked"], [data-state="lost"]) p {
+  color: var(--alarm);
+}
+
+#sight b {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+/* Hinter dem Titel steht, was mit dem Fenster ist. Das soll in dieselbe Zeile passen. */
+#sight:not([data-state="live"]) b {
+  max-width: 7.5rem;
+}
+
+#sight button {
+  flex: 1 auto;
+}
+
+#services ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+#services ul:empty,
+body:not([data-mode="mcp"]) #services {
+  display: none;
+}
+
+#services li {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+}
+
+#services li span {
+  overflow: hidden;
+  color: var(--muted);
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+[data-state="error"] :is(span, .summary),
+[data-state="signin"] :is(span, .summary) {
+  color: var(--alarm) !important;
+}
+
+#services button {
+  width: 100%;
+}
+
+#services button + button {
+  margin-top: 0.4rem;
+}
+
+#devices label {
+  grid-template-columns: 5.6rem minmax(0, 1fr);
+  align-items: center;
+  font-size: 0.93rem;
+}
+
+#devices select {
+  min-height: max(2rem, var(--touch));
+  padding: 0.2rem 0.1rem 0.2rem 0.3rem;
+}
+
+#reveal {
+  margin-top: 0.25rem;
+}
+
+#notebook {
+  display: grid;
+  gap: 0.5rem;
+}
+
+#notebook > p,
+#writing span {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+#writing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 0.75rem;
+  align-items: center;
+}
+
+#writing-topic {
+  justify-self: start;
+}
+
+#writing-end {
+  grid-area: 1 / 2 / span 2;
+}
+
+#bells,
+#bell-list {
+  display: grid;
+  gap: 0.6rem;
+}
+
+#bell-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#bell-list:empty {
+  display: none;
+}
+
+#bell-list li:not(.call) {
+  display: grid;
+}
+
+#bell-list b,
+.plans b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+#bells > p,
+#bell-list span {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+/* Meldung einer Erinnerung oder eines Weckers: in der linken Spalte, im Fenster und im Gespraech */
+.call,
+#talk > .bell {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.7rem 0.75rem;
+  border: 0;
+  border-left: 4px solid var(--text);
+  border-radius: 4px;
+  background: var(--raised);
+  font: 1rem/1.4 var(--tool);
+}
+
+.call p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+:is(.call, .bell) b {
+  font-weight: 600;
+}
+
+:is(.call, .bell) .row {
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+:is(.call, .bell) :is(button, select) {
+  width: auto;
+  min-height: max(2rem, var(--touch));
+  padding: 0.2rem 0.55rem;
+  font-size: 0.9rem;
+}
+
+:is(.call, .bell)[data-state="klingelt"] {
+  border-color: var(--alarm);
+}
+
+#talk > .bell[data-state="erledigt"] {
+  padding-block: 0;
+  border-color: var(--faint);
+  background: none;
+  color: var(--muted);
+}
+
+button.link {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: 0.2em;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+button.link:hover {
+  background: none;
+  text-decoration-color: currentcolor;
+}
+
+/* Dateien herunterladen: im Gespraech und im Notizbuch */
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+}
+
+.downloads a {
+  display: inline-flex;
+  align-items: center;
+  min-height: max(2.25rem, var(--touch));
+  color: var(--text);
+  font: 0.95rem/1.4 var(--tool);
+  text-decoration: underline 1px var(--muted);
+  text-underline-offset: 0.2em;
+}
+
+.downloads a:hover {
+  text-decoration-color: currentcolor;
+}
+
+.downloads a.main {
+  padding: 0.3rem 0.8rem;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--ground);
+  text-decoration: none;
+}
+
+.downloads [aria-busy] {
+  opacity: 0.55;
+}
+
+/* --- Mitschrift --- */
+
+main {
+  grid-area: main;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  min-width: 0;
+}
+
+#scroll {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden auto;
+  padding: 1.5rem clamp(1rem, 5vw, 4rem) 1rem;
+}
+
+#invite {
+  max-width: 24ch;
+  margin: 12vh 0 0;
+  font: 1.9rem/1.3 var(--speech);
+  text-wrap: balance;
+}
+
+#invite:has(+ #talk > li) {
+  display: none;
+}
+
+/* Das Neueste steht immer unten, direkt ueber der Gespraechsspur. */
+#talk {
+  display: grid;
+  gap: 0.9rem;
+  width: 100%;
+  max-width: 46rem;
+  margin: auto 0 0;
+  padding: 0;
+  font: 1.2rem/1.5 var(--speech);
+  list-style: none;
+}
+
+#talk p {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#talk > li {
+  margin-left: 3.5rem;
+  padding-left: 0.8rem;
+  border-left: 3px solid transparent;
+}
+
+#talk > .you,
+#talk > .nod {
+  margin-left: 0;
+  margin-right: 3.5rem;
+}
+
+#talk > .you {
+  border-color: var(--you);
+}
+
+#talk > .agent {
+  border-color: var(--agent);
+}
+
+.partial {
+  color: var(--muted);
+}
+
+.ahead {
+  color: var(--muted);
+}
+
+#talk small {
+  font-family: var(--tool);
+}
+
+#talk > .nod {
+  border-color: var(--faint);
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.picture {
+  margin-top: 0.4rem;
+  padding: 0;
+  border: 0;
+  line-height: 0;
+}
+
+.picture img {
+  height: 5.5rem;
+  border-radius: 3px;
+}
+
+.tool,
+.ask {
+  font: 0.95rem/1.45 var(--tool);
+}
+
+.tool:is(li) {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  color: var(--muted);
+}
+
+.tool b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.tool[data-state="error"] summary span {
+  color: var(--alarm);
+}
+
+.tool details {
+  min-width: 0;
+}
+
+.tool details p {
+  max-height: 14rem;
+  overflow: auto;
+}
+
+summary {
+  cursor: pointer;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: fit-content(12rem) 1fr;
+  gap: 0.2rem 1rem;
+  margin: 0.6rem 0;
+}
+
+dt {
+  color: var(--muted);
+}
+
+dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+#talk > .note {
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted);
+  font: 0.95rem/1.45 var(--tool);
+}
+
+.note b {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.note .link {
+  color: var(--text);
+}
+
+.note[data-state="error"] p {
+  color: var(--alarm);
+}
+
+#talk > .day {
+  margin: 0.6rem 0 0;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  font: 0.87rem var(--tool);
+}
+
+#talk > .ask {
+  padding: 1rem;
+  border-radius: 4px;
+  background: var(--raised);
+}
+
+.ask form {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.warning,
+.problem {
+  color: var(--alarm);
+}
+
+.problem:empty {
+  display: none;
+}
+
+#talk > .settled {
+  padding-block: 0;
+  background: none;
+  color: var(--muted);
+}
+
+#talk > .forgotten {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  color: var(--muted);
+  font: 0.87rem var(--tool);
+}
+
+.forgotten::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--faint);
+}
+
+li:has(~ .forgotten) {
+  color: var(--muted);
+  border-color: var(--faint) !important;
+}
+
+#latest {
+  z-index: 1;
+  grid-area: 1 / 1;
+  place-self: end center;
+  background: var(--raised);
+}
+
+#notices {
+  display: grid;
+  gap: 0.4rem;
+  padding-inline: clamp(1rem, 5vw, 4rem);
+}
+
+#notices p {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  max-width: 46rem;
+  margin: 0;
+  padding: 0.5rem 0.5rem 0.5rem 0.8rem;
+  border-left: 4px solid transparent;
+  border-radius: 4px;
+  background: var(--raised);
+}
+
+#notices :is(.warn, .error) {
+  border-color: var(--alarm);
+}
+
+#notices span {
+  flex: 1;
+}
+
+#compose {
+  display: flex;
+  gap: 0.5rem;
+  align-items: end;
+  max-width: calc(46rem + 2 * clamp(1rem, 5vw, 4rem));
+  padding: 0.75rem clamp(1rem, 5vw, 4rem) 1rem;
+}
+
+#compose textarea {
+  max-height: 8rem;
+  field-sizing: content;
+  resize: none;
+}
+
+/* --- Gespraechsspur --- */
+
+#desk {
+  grid-area: desk;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  background: var(--sunken);
+}
+
+#track {
+  position: relative;
+  height: 9.5rem;
+}
+
+#track canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#track span {
+  position: absolute;
+  left: 0;
+  padding: 0 1.5rem 0 1rem;
+  background: linear-gradient(to right, var(--sunken) 65%, transparent);
+  font-weight: 600;
+  translate: 0 -50%;
+}
+
+#track .you {
+  top: 38%;
+  color: light-dark(#805a00, var(--you));
+}
+
+#track .agent {
+  top: 62%;
+  color: light-dark(#1f5f9c, var(--agent));
+}
+
+#tokens {
+  min-height: 1.75rem;
+  padding: 0 1rem 0.35rem;
+  color: var(--muted);
+  font-size: 0.87rem;
+  font-variant-numeric: tabular-nums;
+}
+
+#tokens p {
+  display: flex;
+  gap: 0 1.1rem;
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+#tokens :is(b, strong) {
+  font-weight: inherit;
+}
+
+#tokens strong {
+  min-width: 5.2rem;
+}
+
+#tokens .model {
+  min-width: 3.2rem;
+}
+
+#tokens .work {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#tokens [data-state="reading"],
+#tokens [data-state="writing"] :is(strong, b) {
+  color: var(--text);
+}
+
+#controls {
+  grid-area: 1 / 2 / span 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  justify-content: center;
+  padding: 0.75rem 1rem;
+  border-left: 2px solid var(--text);
+}
+
+#status,
+#buttons {
+  display: contents;
+}
+
+#state {
+  font-size: 1.6rem;
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+[data-phase="error"] #state {
+  color: var(--alarm);
+}
+
+/* Welches Geraet Mikrofon und Stimme hat */
+#sound {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+#sound span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#sound button {
+  flex: none;
+  min-height: max(1.9rem, var(--touch));
+  padding: 0.15rem 0.6rem;
+  color: var(--text);
+}
+
+#detail {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+
+#detail:empty {
+  display: none;
+}
+
+#progress {
+  appearance: none;
+  width: 100%;
+  height: 0.4rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--faint);
+}
+
+#progress::-webkit-progress-bar {
+  background: none;
+}
+
+#progress::-webkit-progress-value {
+  border-radius: 4px;
+  background: var(--text);
+}
+
+#progress:indeterminate {
+  background: linear-gradient(var(--text) 0 0) 50% / 30% 100% no-repeat var(--faint);
+}
+
+#toggle {
+  min-height: max(2.75rem, var(--touch));
+  font-size: 1.07rem;
+}
+
+body:is([data-phase="listening"], [data-phase="hearing"], [data-phase="thinking"], [data-phase="speaking"]) #toggle {
+  background: transparent;
+  color: var(--text);
+}
+
+#buttons > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+#buttons > div button {
+  flex: 1;
+  padding-inline: 0.3rem;
+  font-size: 0.93rem;
+}
+
+body:is([data-phase="off"], [data-phase="error"], [data-phase="offline"]) #buttons > div {
+  display: none;
+}
+
+/* --- Fenster --- */
+
+/* Am Handy bleiben Leisten und Kerbe frei, `env()` nennt ihre Breite. Unten als Rand, sonst rollte der Inhalt unter den Knoepfen von Android durch. */
+dialog {
+  --edge: 1.5rem;
+  width: min(42rem, 100vw);
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0 0 0 auto;
+  padding: 0 max(var(--edge), env(safe-area-inset-right)) 1.5rem var(--edge);
+  border: 0 solid var(--ground);
+  border-bottom-width: env(safe-area-inset-bottom);
+  background: var(--ground);
+  color: var(--text);
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(10 14 16 / 45%);
+}
+
+dialog header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-inline: calc(-1 * var(--edge));
+  padding: calc(1rem + env(safe-area-inset-top)) var(--edge) 1rem;
+  background: var(--ground);
+}
+
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 1.6rem;
+  font-weight: 300;
+}
+
+h3 {
+  font-size: 1.13rem;
+}
+
+dialog form {
+  display: grid;
+  gap: 1rem;
+}
+
+dialog form > button {
+  justify-self: start;
+}
+
+#settings section {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 0.75rem;
+}
+
+#settings .row {
+  flex-wrap: nowrap;
+  align-items: end;
+}
+
+#settings .row label {
+  flex: 1;
+}
+
+#settings label:has(output) {
+  grid-template-columns: 1fr auto;
+}
+
+#settings input[type="range"] {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: var(--touch);
+}
+
+#models label {
+  grid-template-columns: 6rem minmax(0, 1fr);
+  align-items: center;
+}
+
+#stats {
+  color: var(--muted);
+}
+
+/* Ein langer Name bekommt am Smartphone eine eigene Zeile. */
+#notes header {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+#notes h2 {
+  flex: 1 1 auto;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+#notes header .row {
+  margin-left: auto;
+}
+
+/* Im feststehenden Kopf, damit eine Meldung auch ganz unten im Formular zu sehen ist */
+#notes .problem {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+#notes-body {
+  display: grid;
+  gap: 1.5rem;
+}
+
+#notes-body section {
+  display: grid;
+  gap: 0.6rem;
+}
+
+#notes-body ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.topics {
+  display: grid;
+}
+
+.topics button {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.8rem 0.75rem;
+  border: 0;
+  border-bottom: 1px solid var(--faint);
+  border-radius: 0;
+  text-align: left;
+}
+
+.topics b {
+  font-size: 1.13rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.topics span,
+.quiet {
+  color: var(--muted);
+}
+
+.quiet {
+  margin: 0;
+}
+
+/* Was festgehalten ist, stammt aus dem Gespraech und steht in dessen Schrift. */
+#notes-body :is(.points, .record, .empty ul),
+#notes textarea {
+  font: 1.07rem/1.5 var(--speech);
+}
+
+#notes-body .points {
+  display: grid;
+  gap: 0.45rem;
+  max-width: 65ch;
+}
+
+.points li {
+  position: relative;
+  padding-left: 1.1rem;
+  overflow-wrap: anywhere;
+}
+
+.points li:not(.free)::before {
+  content: "–";
+  position: absolute;
+  left: 0;
+  color: var(--muted);
+}
+
+.points .deep {
+  margin-left: 1.1rem;
+}
+
+.points .free {
+  padding: 0;
+  white-space: pre-wrap;
+}
+
+.files li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 1rem;
+  align-items: start;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--faint);
+}
+
+.files .downloads {
+  grid-column: 1 / -1;
+}
+
+.files small {
+  display: block;
+}
+
+.files b {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.record {
+  max-width: 65ch;
+  margin-top: 0.75rem;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.empty {
+  display: grid;
+  gap: 0.75rem;
+  max-width: 60ch;
+}
+
+.empty p {
+  margin: 0;
+}
+
+.empty ul {
+  display: grid;
+  gap: 0.4rem;
+}
+
+:is(#reminders, #feeds) header {
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+}
+
+:is(#reminders, #feeds) .problem {
+  flex: 1 0 100%;
+  margin: 0;
+}
+
+#feeds form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+
+#feeds form label {
+  flex: 1 1 16rem;
+}
+
+#feed-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Adressen haben oft keine einzige Trennstelle. */
+#feed-list small {
+  overflow-wrap: anywhere;
+}
+
+#reminders form {
+  margin-bottom: 1.5rem;
+  padding: 1rem;
+  border-radius: 4px;
+  background: var(--sunken);
+}
+
+#reminders form .row label {
+  flex: 1;
+}
+
+#reminder-list,
+#reminder-list section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+#reminder-list {
+  gap: 1.75rem;
+}
+
+#reminder-list ul {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#reminder-list .plans {
+  gap: 0;
+}
+
+.plans li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.4rem 1rem;
+  align-items: center;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--faint);
+}
+
+.plans small {
+  display: block;
+}
+
+/* Namen, Pfade und Adressen haben oft keine einzige Trennstelle. */
+#server-list,
+#editor {
+  overflow-wrap: anywhere;
+}
+
+#server-list section {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 0 1.25rem;
+  border-bottom: 1px solid var(--faint);
+}
+
+#server-list section p {
+  margin: 0;
+}
+
+.summary {
+  color: var(--muted);
+}
+
+#server-list .check {
+  margin-right: auto;
+}
+
+label.tool {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8.5rem;
+  gap: 0.1rem 1rem;
+  align-items: center;
+  padding: 0.6rem 0;
+}
+
+label.tool span {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--muted);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+pre {
+  max-height: 18rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  border-radius: 4px;
+  background: var(--sunken);
+  font-size: 0.8rem;
+}
+
+#paste {
+  padding-top: 1.25rem;
+}
+
+#editor fieldset,
+.ask fieldset {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#editor .pairs {
+  display: grid;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.pairs .row {
+  flex-wrap: nowrap;
+}
+
+#editor p {
+  margin: 0;
+}
+
+#editor details {
+  display: grid;
+}
+
+#editor details > :not(summary) {
+  margin-top: 0.75rem;
+}
+
+#sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+#sources > p {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.source {
+  display: grid;
+  align-content: start;
+  padding: 0.5rem;
+  text-align: left;
+}
+
+.source span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-bottom: 0.4rem;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--sunken);
+  color: var(--muted);
+}
+
+.source img {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.source :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.source b {
+  font-weight: 600;
+}
+
+#phones section {
+  display: grid;
+  gap: 0.75rem;
+}
+
+#phones p {
+  max-width: 65ch;
+  margin: 0;
+}
+
+#phones p:empty {
+  display: none;
+}
+
+#code {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+#code img {
+  width: 13rem;
+  border-radius: 4px;
+}
+
+#code > div {
+  display: grid;
+  flex: 1 14rem;
+  gap: 0.75rem;
+}
+
+#code output {
+  display: block;
+  font-size: 2.4rem;
+  font-weight: 300;
+}
+
+#new-code,
+#forget-browsers {
+  justify-self: start;
+}
+
+#phones-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#phones-list:empty::after {
+  content: "Noch keine.";
+  color: var(--muted);
+}
+
+#phones-list li {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Am Smartphone fehlt, was nur am PC geht. Server richtet dort nur die App ein, und ihren Ton waehlt man in ihr selbst. */
+[data-remote] :is(#open-phones, #quit, #notes-folder),
+[data-remote]:not([data-app]) #open-servers,
+[data-phone] #devices label:has(#speaker),
+[data-app] #devices,
+body:not([data-app]) :is(#turn, #allow) {
+  display: none !important;
+}
+
+/* Mit dem Finger: Flaechen ab 48 px, Schrift im Gespraech ab 16 px */
+:root:has([data-phone]) {
+  --touch: 48px;
+  font-size: 16px;
+}
+
+[data-phone] #talk :is(small, .nod, .day, .forgotten, .tool, .note, .ask, .bell, .downloads a, button, select) {
+  font-size: 1rem;
+}
+
+[data-phone] .ask > .row {
+  margin-top: 0.75rem;
+}
+
+[data-phone] :is(summary, button.link) {
+  position: relative;
+}
+
+/* Mitten im Text bleibt die Zeile so hoch, wie sie ist. Antippen laesst sich mehr. */
+[data-phone] :is(summary, button.link)::after {
+  content: "";
+  position: absolute;
+  inset: -0.8rem 0;
+}
+
+/* Knoepfe darueber und Auswahl darunter sollen davon nichts abgeben. */
+[data-phone] #server-list summary {
+  margin: 0.25rem 0;
+}
+
+.pairing {
+  display: block;
+  padding: 12vh 1.5rem 2rem;
+}
+
+.pairing form {
+  display: grid;
+  gap: 1rem;
+  max-width: 26rem;
+  margin: 0 auto;
+}
+
+.pairing p {
+  margin: 0;
+}
+
+.pairing input {
+  font-size: 1.8rem !important;
+  letter-spacing: 0.3em;
+}
+
+#picture {
+  width: fit-content;
+  height: fit-content;
+  max-width: 90vw;
+  margin: auto;
+  padding: 0;
+}
+
+#picture img {
+  display: block;
+  max-width: 90vw;
+  max-height: 85vh;
+}
+
+/* --- Niedrige Fenster am PC --- */
+
+@media (max-height: 46rem) {
+  #modes label:not(:has(:checked)) span {
+    display: none;
+  }
+
+  #view:not([hidden]) {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  #track {
+    height: 8rem;
+  }
+
+  #controls {
+    padding-block: 0.4rem;
+  }
+}
+
+/* --- Kleine Fenster und Handys ---
+   Die Huellen loesen sich auf, und jeder Teil bekommt seinen Platz im Raster von `body`: schmal alles untereinander, sonst mit linker Spalte.
+   In diesen Bedingungen ist ein rem immer 16 px: 37,5rem trennt das aeussere vom inneren Display eines Fold. */
+
+@media (width <= 52rem) or (height < 30rem) or ((hover: none) and (pointer: coarse)) {
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+
+  #side,
+  #side > div,
+  main,
+  #desk,
+  #controls {
+    display: contents;
+  }
+
+  .long,
+  #modes :is(legend, span),
+  :is(#notes-hint, #bells-hint, #detail .muted),
+  #detail:not(:has(span:not(.muted))),
+  #tokens:not(:has(p:not([hidden], :empty))),
+  body:is([data-phase="off"], [data-phase="error"], [data-phase="offline"]) #track {
+    display: none;
+  }
+
+  .short {
+    display: inline;
+  }
+
+  /* Kopfzeile */
+
+  #status {
+    grid-area: status;
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    gap: 0 0.75rem;
+    align-items: center;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+  }
+
+  #state {
+    font-size: 1.3rem;
+    white-space: nowrap;
+  }
+
+  #muted {
+    padding: 0.1rem 0.5rem;
+    border-radius: 4px;
+    background: var(--alarm);
+    color: var(--ground);
+    font-weight: 600;
+  }
+
+  [data-muted]:not([data-phase="off"], [data-phase="error"], [data-phase="offline"]) #muted {
+    display: block;
+  }
+
+  #sound {
+    grid-column: 3;
+    justify-content: end;
+    min-width: 0;
+  }
+
+  #open-menu {
+    display: grid;
+    position: relative;
+    grid-column: 4;
+    place-items: center;
+    width: max(2.75rem, var(--touch));
+    padding: 0;
+    border: 0;
+  }
+
+  /* Nova schreibt gerade nebenher mit. Mehr dazu steht im Menue. */
+  body:has(#writing:not([hidden])) #open-menu::after {
+    content: "";
+    position: absolute;
+    inset: 0.45rem 0.45rem auto auto;
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--text);
+  }
+
+  :is(#detail, #progress) {
+    grid-column: 1 / -1;
+    margin: 0 0.5rem 0.35rem 0;
+  }
+
+  #progress {
+    width: auto;
+  }
+
+  /* Gespraech */
+
+  #scroll,
+  #latest {
+    grid-area: talk;
+  }
+
+  #scroll {
+    padding: 1rem 1rem 0.75rem;
+  }
+
+  #invite {
+    margin-top: 6vh;
+    font-size: 1.6rem;
+  }
+
+  #talk > li {
+    margin-left: 1.5rem;
+  }
+
+  #talk > .you,
+  #talk > .nod {
+    margin-right: 1.5rem;
+  }
+
+  /* Ueber dem Gespraech, denn unten ist Platz fuer die Hand. */
+  #notices {
+    grid-area: notices;
+    padding: 0.5rem 1rem;
+  }
+
+  #notices:empty {
+    padding: 0;
+  }
+
+  :is(#view, #eyes, #sight) {
+    grid-area: view;
+    padding: 0 1rem 0.5rem;
+  }
+
+  #sight {
+    flex-wrap: nowrap;
+  }
+
+  #sight p {
+    flex: 1;
+  }
+
+  #sight button {
+    flex: none;
+    min-width: max(2.75rem, var(--touch));
+  }
+
+  #view:not([hidden]) {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr;
+    gap: 0.75rem;
+    align-items: center;
+  }
+
+  [data-phone] #view {
+    grid-template-columns: auto 1fr;
+  }
+
+  #track {
+    grid-area: track;
+    height: 3.5rem;
+    background: var(--sunken);
+  }
+
+  #track span {
+    font-size: 0.87rem;
+  }
+
+  #track .you {
+    top: 32%;
+  }
+
+  #track .agent {
+    top: 68%;
+  }
+
+  #tokens {
+    grid-area: tokens;
+    background: var(--sunken);
+  }
+
+  #tokens p {
+    gap: 0 0.5rem;
+  }
+
+  #tokens strong {
+    min-width: 3.4rem;
+  }
+
+  #tokens .model {
+    min-width: auto;
+  }
+
+  #tokens :is(.fresh, .rate) {
+    display: none;
+  }
+
+  /* Bedienung */
+
+  #modes {
+    grid-area: modes;
+  }
+
+  #modes label {
+    align-content: center;
+    min-height: max(2.75rem, var(--touch));
+  }
+
+  #modes b {
+    font-size: 1rem;
+    white-space: nowrap;
+  }
+
+  #compose {
+    grid-area: compose;
+    max-width: none;
+    padding: 0.5rem 1rem 0;
+  }
+
+  #compose textarea {
+    padding-block: calc((max(2.25rem, var(--touch)) - 1.4em) / 2 - 1px); /* Eine einzelne Zeile steht in der Mitte. */
+  }
+
+  #buttons {
+    grid-area: buttons;
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem 0.75rem;
+  }
+
+  #buttons > div {
+    display: contents;
+  }
+
+  #buttons button {
+    flex: 1;
+    min-height: max(2.75rem, var(--touch));
+    padding-inline: 0.3rem;
+    font-size: 1rem;
+  }
+
+  :is(#toggle, #end) {
+    order: 1;
+  }
+
+  [data-muted] #mute {
+    border-color: var(--alarm);
+    background: var(--alarm);
+    color: var(--ground);
+    font-weight: 600;
+  }
+
+  /* Menue: eine Liste, in der jede Zeile ganz anzutippen ist */
+
+  body #menu:is(:popover-open, *) :is(#notebook, #bells, #services, footer) {
+    display: grid;
+    gap: 0;
+  }
+
+  body:not([data-mode="mcp"]) #services ul {
+    display: none;
+  }
+
+  #side footer {
+    position: static;
+    grid-template-columns: minmax(0, 1fr);
+    order: 0;
+    padding: 0;
+  }
+
+  #menu :is(section, footer) > button {
+    width: 100%;
+    min-height: max(2.5rem, var(--touch));
+    padding-inline: 0.75rem;
+    border: 0;
+    font-size: 1rem;
+    text-align: left;
+  }
+
+  #menu :is(#writing, #bell-list, ul, #devices, #release) {
+    margin: 0;
+    padding: 0.4rem 0.75rem;
+  }
+
+  [data-app] #open-app {
+    display: block;
+  }
+
+  #settings .row {
+    flex-wrap: wrap;
+  }
+}
+
+/* Schmal: das aeussere Display eines Fold, jedes andere Handy im Hochformat */
+@media (width < 37.5rem) {
+  body {
+    grid:
+      "status" auto "notices" auto "talk" minmax(0, 1fr) "view" auto "track" auto "tokens" auto "modes" auto "compose" auto "buttons" auto
+      / minmax(0, 1fr);
+  }
+
+  #modes {
+    grid-template-columns: repeat(4, auto);
+    padding: 0.25rem 0.5rem 0;
+  }
+
+  #modes label {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 0.2rem 0.25rem;
+    border: 0;
+    border-top: 3px solid transparent;
+    text-align: center;
+  }
+
+  dialog {
+    --edge: 1rem;
+  }
+}
+
+/* Breiter: das innere Display, ein Tablet, ein schmales Fenster am PC */
+@media (width >= 37.5rem) and ((width <= 52rem) or (height < 30rem) or ((hover: none) and (pointer: coarse))) {
+  body {
+    grid:
+      "status notices" auto "status talk" auto "modes talk" auto "menu talk" minmax(0, 1fr) "menu view" auto "menu track" auto "menu tokens" auto
+      "menu compose" auto "menu buttons" auto / 17rem minmax(0, 1fr);
+  }
+
+  #status {
+    grid-template-columns: auto minmax(0, 1fr);
+    padding: 1rem 1rem 0.75rem;
+  }
+
+  #muted {
+    justify-self: start;
+  }
+
+  #sound {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  #modes {
+    padding: 0 0.5rem;
+  }
+
+  #modes label {
+    padding-block: 0.25rem;
+  }
+
+  #menu {
+    grid-area: menu;
+    display: block;
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0.5rem 0.5rem 1rem;
+    overflow: hidden auto;
+    border: 0;
+    background: none;
+  }
+
+  #open-menu {
+    display: none;
+  }
+}
+
+/* Das Menue liegt hinter den drei Strichen, wo kein Platz ist, es offen hinzustellen. */
+@media (width < 37.5rem) or (height < 30rem) {
+  #menu {
+    display: none;
+    position: fixed;
+    inset: calc(3.5rem + env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) auto auto;
+    width: min(19rem, 100vw - 1rem);
+    height: auto;
+    max-height: calc(100dvh - 4rem - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    margin: 0;
+    padding: 0.5rem;
+    overflow: hidden auto;
+    border: 1px solid var(--faint);
+    border-radius: 4px;
+    background: var(--ground);
+  }
+
+  #menu:popover-open {
+    display: block;
+  }
+
+  #menu::backdrop {
+    background: rgb(10 14 16 / 45%);
+  }
+}
+
+/* Niedrig: ein Handy im Querformat, eine offene Tastatur, 200 % Vergroesserung am PC */
+@media (height < 40rem) {
+  :root:has([data-phone]) :is(#track, #tokens) {
+    display: none;
+  }
+}
+
+@media (width >= 37.5rem) and (height < 30rem) {
+  body {
+    grid:
+      "status notices" auto "status talk" auto "modes talk" minmax(0, 1fr) "modes view" auto "modes compose" auto "modes buttons" auto
+      / 17rem minmax(0, 1fr);
+  }
+
+  #status {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    padding: 0.25rem 0.5rem 0.25rem 1rem;
+  }
+
+  #open-menu {
+    display: grid;
+    grid-area: 1 / 3;
+  }
+
+  #menu {
+    inset: calc(3.5rem + env(safe-area-inset-top)) auto auto max(0.5rem, env(safe-area-inset-left));
+  }
+
+  #modes {
+    grid-template-columns: 1fr 1fr;
+    align-content: start;
+  }
+
+  #modes label {
+    grid-template-columns: minmax(0, 1fr);
+    padding-block: 0.1rem;
+  }
+
+  #scroll {
+    padding-block: 0.5rem;
+  }
+
+  #track,
+  #tokens {
+    display: none;
+  }
+
+  #buttons {
+    padding-bottom: 0.5rem;
+  }
+}
+
+/* Sehr breit und niedrig, etwa das aeussere Display im Querformat: Schreiben und Knoepfe nebeneinander */
+@media (width >= 56rem) and (height < 30rem) {
+  body {
+    grid:
+      "status notices notices" auto "status talk talk" auto "modes talk talk" minmax(0, 1fr) "modes view view" auto "modes compose buttons" auto
+      / 17rem minmax(0, 1fr) auto;
+  }
+
+  #compose {
+    padding: 0.5rem 0 0.5rem 1rem;
+  }
+
+  #buttons button {
+    flex: auto; /* „Neu verbinden“ und „Beenden“ sind verschieden lang. */
+    min-width: 5.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  #modes label,
+  button {
+    transition: background-color 0.12s;
+  }
+
+  /* In Stufen statt fluessig: Auf derselben Grafikeinheit laedt gerade das Sprachmodell. */
+  #progress:indeterminate {
+    animation: pass 1.8s steps(18) infinite;
+  }
+}
+
+@keyframes pass {
+  from {
+    background-position: -43% 0;
+  }
+
+  to {
+    background-position: 143% 0;
+  }
+}

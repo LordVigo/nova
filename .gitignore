@@ -1,0 +1,69 @@
+# Dieses Repo ist oeffentlich. Nichts Persoenliches, keine Zugangsdaten und nichts Grosses darf hinein.
+# Nach jeder Aenderung an dieser Datei pruefen: git status --ignored
+
+# --- Daten des Nutzers: Notizen, Verlauf, Erinnerungen, Einstellungen, Zugangsdaten, gekoppelte Handys, Protokolle ---
+# Der Datenordner, falls kein anderer eingestellt ist
+/windows/daten/
+# Wo er sonst liegt
+/windows/lokal.cmd
+# Falls er versehentlich hier oder in windows entsteht
+/config/
+/notizen/
+/logs/
+/models/
+/runtime/
+/windows/config/
+/windows/notizen/
+/windows/logs/
+/windows/models/
+/windows/runtime/
+# Einzelne Dateien daraus, egal wo sie landen
+.verlauf.jsonl
+.erinnerungen.json
+handy.json
+mcp.json
+feeds.json
+settings.json
+secrets.json
+
+# --- Schluessel und Zugangsdaten ---
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+nova.properties
+keystore.properties
+
+# --- Modelle und Aufnahmen: gross oder unter fremder Lizenz. Modelle laedt windows/scripts/einrichten.sh ---
+*.gguf
+*.onnx
+*.safetensors
+/windows/agent/laute/
+
+# --- Python ---
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/
+
+# --- Android: Gebautes und Oertliches ---
+.gradle/
+.kotlin/
+.cxx/
+/android/**/build/
+/android/dist/
+local.properties
+*.apk
+*.aab
+
+# --- Werkzeuge auf diesem PC ---
+.idea/
+.vscode/
+.claude/settings.local.json
+*.log
+Thumbs.db
+Desktop.ini

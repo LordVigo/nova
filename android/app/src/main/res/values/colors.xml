@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dieselben Farben wie die Variablen oben in windows/web/style.css -->
+<resources>
+    <color name="ground">#E9EDEE</color>
+    <color name="raised">#F7F9F9</color>
+    <color name="text">#1D272B</color>
+    <color name="muted">#56646A</color>
+    <color name="faint">#C3CCD0</color>
+    <color name="you">#D79A00</color>
+    <color name="agent">#2F7CC4</color>
+    <color name="both">#3F9657</color>
+    <color name="alarm">#B23A26</color>
+    <color name="icon_background">#20272B</color>
+</resources>
